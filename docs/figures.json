@@ -1,0 +1,28 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 14,
+  "flow_stage_titles": [
+    "Read and collapse duplicates",
+    "Estimate pair posteriors",
+    "Derive sequence distances",
+    "Build an average-linkage tree",
+    "Weight sequences",
+    "Propagate support",
+    "Merge profiles progressively",
+    "Realign sequence partitions",
+    "Try complete linkage",
+    "Try neighbor joining",
+    "Register to graphs",
+    "Register to profiles",
+    "Update the pair library",
+    "Rebuild and restore all rows"
+  ],
+  "tool": "TrioCons",
+  "category": "msa",
+  "ontology_task": "msa",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 35,
+  "tool_method_count": 15,
+  "ontology_outside_count": 4,
+  "ontology_alt": "TrioCons ranks 7 of 26 in msa (Combined 51.5, SOTA baseline 51.4). It uses 15 ontology methods; 4 are outside the reference library (4 published in field)."
+}

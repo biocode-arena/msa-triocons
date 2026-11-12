@@ -1,0 +1,852 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "TrioCons",
+  "category": "msa",
+  "source": {
+    "files": [
+      "aligner.cpp",
+      "build.sh",
+      "fallback.py",
+      "matrices.hpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "sequences",
+      "label": "Proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "FASTA"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read and collapse duplicates",
+      "detail": "Strip gaps and whitespace; uppercase FASTA; retain N unique sequences and a map back to every input row.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "sequences"
+      ],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            545,
+            545
+          ],
+          "snippet": "ifstream in(argv[1]);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            546,
+            546
+          ],
+          "snippet": "if(!isspace(c)&&string(\"-~.+#\").find(c)==string::npos)seq.back().s.push_back(toupper(c));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            549,
+            549
+          ],
+          "snippet": "unique_sequences.emplace(s.s,k);seq.push_back({s.name,s.s,{}});owner.push_back(k);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            553,
+            553
+          ],
+          "snippet": "if(N==1){result.ids={0};result.s={seq[0].s};}"
+        }
+      ]
+    },
+    {
+      "id": "posterior",
+      "title": "Estimate pair posteriors",
+      "detail": "Average BLOSUM45/50 forward/backward matches; two affine gap regimes, discounted ends; cutoff 0.005.",
+      "methods": [
+        "residue_scoring/probabilistic_scores/pairwise_posterior_probability",
+        "gap_model/gap_costs/affine_gap_penalty",
+        "gap_model/gap_costs/terminal_gap_discount"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            557,
+            557
+          ],
+          "snippet": "models.emplace_back(2,.4,10,.8);models.emplace_back(1,.35,14,.6);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            69,
+            69
+          ],
+          "snippet": "op2=exp(-beta*envd(\"MSA_OPEN2\",23.0));ex2=exp(-beta*envd(\"MSA_EXT2\",.04));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            70,
+            70
+          ],
+          "snippet": "top=exp(-beta*envd(\"MSA_TERMOPEN\",1.0));tex=exp(-beta*envd(\"MSA_TERMEXT\",.03));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            139,
+            139
+          ],
+          "snippet": "double p=f[size_t(i)*w+j]*cu[0][j]*factor;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            559,
+            559
+          ],
+          "snippet": "double cutoff=envd(\"MSA_CUTOFF\",.005);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            565,
+            565
+          ],
+          "snippet": "else pp[i*N+j]=blend(pp[i*N+j],p,1./(t+1),cutoff);"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Derive sequence distances",
+      "detail": "Maximize a monotone posterior chain; divide by shorter length; distance is 1 minus capped similarity.",
+      "methods": [
+        "pairwise_distance/alignment_based/pairwise_alignment_score"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            272,
+            272
+          ],
+          "snippet": "batch.clear();for(auto e:p.row[i])batch.push_back({e.j,query(e.j-1)+e.p});"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            567,
+            567
+          ],
+          "snippet": "double s=mea(pp[i*N+j])/max(1.,double(min(seq[i].s.size(),seq[j].s.size())));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            568,
+            568
+          ],
+          "snippet": "sim[i*N+j]=sim[j*N+i]=min(1.,s);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            351,
+            351
+          ],
+          "snippet": "d[i*W+j]=max(.0001,1-sim[i*N+j]);"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Build an average-linkage tree",
+      "detail": "UPGMA joins nearest clusters; update distances using cluster-size-weighted arithmetic means.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/upgma"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            572,
+            572
+          ],
+          "snippet": "auto nodes=tree(sim,N);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            353,
+            353
+          ],
+          "snippet": "if(q<best){best=q;x=i;y=j;}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            356,
+            356
+          ],
+          "snippet": "double dd=(d[a*W+t]*nodes[a].ids.size()+d[b*W+t]*nodes[b].ids.size())/node.ids.size();"
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "title": "Weight sequences",
+      "detail": "Share branch lengths among descendants; scale to mean 1; floor 0.05.",
+      "methods": [
+        "sequence_weighting/tree_derived_weights/tree_branch_weights"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            363,
+            363
+          ],
+          "snippet": "double v=max(0.,nodes[k].height-nodes[c].height)/nodes[c].ids.size();"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            364,
+            364
+          ],
+          "snippet": "for(auto&x:w)x=max(.05,x/mean);"
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Propagate support",
+      "detail": "Two unweighted rounds via third sequences; at N>40, use up to 24.",
+      "methods": [
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            573,
+            573
+          ],
+          "snippet": "consistency(pp,sim,weights,N,cutoff,envi(\"MSA_CONS\",2));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            367,
+            367
+          ],
+          "snippet": "int maxz=envi(\"MSA_INTER\",N<=40?N:24);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            375,
+            375
+          ],
+          "snippet": "bool weighted=envi(\"MSA_WEIGHTCONS\",0);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            383,
+            383
+          ],
+          "snippet": "acc[f.j]+=wz*e.p*f.p;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            385,
+            385
+          ],
+          "snippet": "float p=acc[j]/total;"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Merge profiles progressively",
+      "detail": "Calibrate row/column maxima; sum weighted pair scores; global DP, or sparse chaining above 2 million cells.",
+      "methods": [
+        "alignment_algorithm/dynamic_programming/global_dp"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            467,
+            467
+          ],
+          "snippet": "ScoreScope scores(probabilities,N);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            401,
+            401
+          ],
+          "snippet": "e.p=norm*pow(e.p,spower)/pow(max(.001f,rm[i]*cm[e.j]),rnorm*.5);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            444,
+            444
+          ],
+          "snippet": "prof[k]=align_profiles(prof[nodes[k].a],prof[nodes[k].b],pp,N,weights);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            322,
+            322
+          ],
+          "snippet": "for(auto e:p.row[i])row[mb[y][e.j]]+=weight*e.p;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            332,
+            332
+          ],
+          "snippet": "double best=pr[j-1]+sr[j];unsigned char d=0;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            333,
+            333
+          ],
+          "snippet": "if(pr[j]>best+1e-10){best=pr[j];d=1;}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            316,
+            316
+          ],
+          "snippet": "if(cells>size_t(envd(\"MSA_SPARSE_CELLS\",2000000)))"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            301,
+            301
+          ],
+          "snippet": "int prev=query(j-1);double val=acc[j]+(prev<0?0:nodes[prev].val);"
+        }
+      ]
+    },
+    {
+      "id": "refine",
+      "title": "Realign sequence partitions",
+      "detail": "Try tree, singleton or random splits; keep score gains; cap 80 attempts at N<30, else 100; stop on stalls.",
+      "methods": [
+        "iterative_refinement/sequence_set_realignment/bipartition_realignment"
+      ],
+      "condition": "If N>1; time left",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            448,
+            448
+          ],
+          "snippet": "int iterations=envi(\"MSA_REFINE\",N<30?80:100);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            454,
+            454
+          ],
+          "snippet": "if(it<(int)splits.size()*2)"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            455,
+            455
+          ],
+          "snippet": "else if(it%3==0){keep[rng()%N]=1;}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            456,
+            456
+          ],
+          "snippet": "keep[i]=rng()%2;count+=keep[i];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            458,
+            458
+          ],
+          "snippet": "bool ok=false;auto r=align_profiles(a,b,pp,N,weights,true,&ok);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            459,
+            459
+          ],
+          "snippet": "if(ok){result=move(r);accepted++;stale=0;}else stale++;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            460,
+            460
+          ],
+          "snippet": "if(it>2*N&&stale>max(20,N))break;"
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "title": "Try complete linkage",
+      "detail": "Rebuild and refine; start before 420 s at N≤34, else 2300 s; retain score gains.",
+      "methods": [],
+      "condition": "If 2≤N≤40; time left",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            469,
+            469
+          ],
+          "snippet": "int restarts=envi(\"MSA_RESTARTS\",N<=40?2:0);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            472,
+            472
+          ],
+          "snippet": "if(elapsed()>(N<=34?420:2300))break;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            473,
+            473
+          ],
+          "snippet": "if(r%3==1)alt=tree(*similarities,N,2);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            474,
+            474
+          ],
+          "snippet": "auto candidate=single_alignment(seq,alt,pp,N,weights,seed+r*7919);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            475,
+            475
+          ],
+          "snippet": "if(val>bestscore+1e-7){bestscore=val;best=move(candidate);}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            357,
+            357
+          ],
+          "snippet": "else if(method==2)dd=max(d[a*W+t],d[b*W+t]);"
+        }
+      ]
+    },
+    {
+      "id": "neighbor",
+      "title": "Try neighbor joining",
+      "detail": "Time permitting, join by −log similarity; rebuild and refine; keep score gains.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/neighbour_joining"
+      ],
+      "condition": "If 2≤N≤40",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            469,
+            469
+          ],
+          "snippet": "int restarts=envi(\"MSA_RESTARTS\",N<=40?2:0);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            472,
+            472
+          ],
+          "snippet": "if(elapsed()>(N<=34?420:2300))break;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            473,
+            473
+          ],
+          "snippet": "else if(r%3==2)alt=neighbor_tree(*similarities,N);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            422,
+            422
+          ],
+          "snippet": "d[i*W+j]=-log(max(.001,sim[i*N+j]));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            426,
+            426
+          ],
+          "snippet": "double q=(K-2)*d[a*W+b]-sum[a]-sum[b];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            474,
+            474
+          ],
+          "snippet": "auto candidate=single_alignment(seq,alt,pp,N,weights,seed+r*7919);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            475,
+            475
+          ],
+          "snippet": "if(val>bestscore+1e-7){bestscore=val;best=move(candidate);}"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Register to graphs",
+      "detail": "Use up to 8 other neighbors; local graph DP follows weighted residue paths, including skips.",
+      "methods": [
+        "alignment_algorithm/graph_alignment/sequence_to_graph_dp"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            492,
+            492
+          ],
+          "snippet": "vector<int>near;for(int y=0;y<N;y++)if(y!=x)near.push_back(y);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            493,
+            493
+          ],
+          "snippet": "return sim[x*N+a]>sim[x*N+b];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            494,
+            494
+          ],
+          "snippet": "int count=min(int(near.size()),max(1,envi(\"MSA_RNEIGHBORS\",8)));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            514,
+            514
+          ],
+          "snippet": "if(prev)graph.pred[j].push_back({prev,wt});prev=j;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            520,
+            520
+          ],
+          "snippet": "reg=graph_posterior(seq[x],gh,graphEmit,graph,cutoff);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            216,
+            216
+          ],
+          "snippet": "cu[0][v]=er[v]*(start*g.start[v]+prev);"
+        }
+      ]
+    },
+    {
+      "id": "linear",
+      "title": "Register to profiles",
+      "detail": "Use frequency-weighted BLOSUM50 odds; global posteriors scale emissions and target gaps by occupancy.",
+      "methods": [
+        "residue_scoring/profile_scores/log_expectation",
+        "gap_model/gap_costs/position_specific_gap_penalty"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            488,
+            488
+          ],
+          "snippet": "Model h(envi(\"MSA_RMATRIX\",1),beta,envd(\"MSA_ROPEN\",9),envd(\"MSA_REXT\",.4),1);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            507,
+            507
+          ],
+          "snippet": "double v=0;for(int b=0;b<=20;b++)v+=h.emit[aa][b]*freq[j][b];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            509,
+            509
+          ],
+          "snippet": "linearEmit[size_t(aa)*w+j]=linearPrior[j]*(fraction[j]==1?v:pow(max(1e-30,v),fraction[j]));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            524,
+            524
+          ],
+          "snippet": "auto linear=posterior(seq[x],dummy,h,cutoff,&linearEmit,nullptr,&fraction,true);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            77,
+            77
+          ],
+          "snippet": "double v=max(.03f,(*gb)[j]);bo[j]=pow(h.op,v);be[j]=pow(h.ex,v);"
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "title": "Update the pair library",
+      "detail": "Blend registrations 50:50; fuse symmetric support at weight 0.8, bound sums; run one consistency round.",
+      "methods": [
+        "iterative_refinement/model_reestimation/profile_model_realignment"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            487,
+            487
+          ],
+          "snippet": "graphmix=envd(\"MSA_RGRAPH\",.5);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            525,
+            525
+          ],
+          "snippet": "if(graphmix>0)reg=blend(linear,reg,graphmix,cutoff);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            533,
+            533
+          ],
+          "snippet": "if(j)cross.row[i].push_back({j,.5f*e.p});"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            534,
+            534
+          ],
+          "snippet": "if(i)cross.row[i].push_back({j,.5f*e.p});"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            536,
+            536
+          ],
+          "snippet": "np[x*N+y]=fuse(pp[x*N+y],cross,envd(\"MSA_RMIX\",.8),cutoff,1,true);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            265,
+            265
+          ],
+          "snippet": "e.p/=max(1.f,max(rs[i],cs[e.j]));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            577,
+            577
+          ],
+          "snippet": "consistency(pp,sim,weights,N,cutoff,envi(\"MSA_RCONS\",1));"
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "title": "Rebuild and restore all rows",
+      "detail": "For N>1, repeat profile merges, refinement and restarts; restore all input rows, check and write FASTA.",
+      "methods": [
+        "assembly_strategy/guide_tree_guided/progressive_profile_merging"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            578,
+            578
+          ],
+          "snippet": "result=build_alignment(seq,nodes,pp,N,weights,&sim);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            444,
+            444
+          ],
+          "snippet": "prof[k]=align_profiles(prof[nodes[k].a],prof[nodes[k].b],pp,N,weights);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            582,
+            582
+          ],
+          "snippet": "if(s!=seq[i].s||out[i].size()!=width)throw runtime_error(\"internal alignment integrity error\");"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            583,
+            583
+          ],
+          "snippet": "const auto&row=out[owner[i]];"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "posterior"
+    ],
+    [
+      "distance"
+    ],
+    [
+      "tree"
+    ],
+    [
+      "weights",
+      "consistency"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "refine"
+    ],
+    [
+      "complete",
+      "neighbor"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "linear"
+    ],
+    [
+      "update"
+    ],
+    [
+      "rebuild"
+    ]
+  ],
+  "loops": [],
+  "bypass": []
+}

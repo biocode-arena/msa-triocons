@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1589" viewBox="0 0 480 1589" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How TrioCons works</title>
+<desc id="figure-description">TrioCons, msa: 14 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1588" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">TrioCons</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">msa · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,430 V454" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,543 V555 H124 V567" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,543 V555 H356 V567" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,671 V683 H240 V695" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,671 V683 H240 V695" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,784 V808" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,897 V909 H124 V921" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,897 V909 H356 V921" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,1025 V1037 H240 V1049" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,1025 V1037 H240 V1049" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1138 V1162" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1251 V1275" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1364 V1388" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1477 V1501" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="sequences"/>
+<g data-stage="read">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and collapse duplicates</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Strip gaps and whitespace; uppercase FASTA; retain N unique</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">sequences and a map back to every input row.</text>
+</g>
+<g data-stage="posterior">
+<rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · Gap model · If N&gt;1</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Estimate pair posteriors</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Average BLOSUM45/50 forward/backward matches; two affine gap</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">regimes, discounted ends; cutoff 0.005.</text>
+</g>
+<g data-stage="distance">
+<rect x="16" y="341" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="360.96" font-size="11" fill="#56657a" font-weight="600">Pairwise distance · If N&gt;1</text>
+<text x="28" y="383.04" font-size="14" fill="#202c3a" font-weight="600">Derive sequence distances</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">Maximize a monotone posterior chain; divide by shorter length;</text>
+<text x="28" y="418.32" font-size="12" fill="#56657a">distance is 1 minus capped similarity.</text>
+</g>
+<g data-stage="tree">
+<rect x="16" y="454" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="473.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · If N&gt;1</text>
+<text x="28" y="496.04" font-size="14" fill="#202c3a" font-weight="600">Build an average-linkage tree</text>
+<text x="28" y="516.32" font-size="12" fill="#56657a">UPGMA joins nearest clusters; update distances using</text>
+<text x="28" y="531.32" font-size="12" fill="#56657a">cluster-size-weighted arithmetic means.</text>
+</g>
+<g data-stage="weights">
+<rect x="16" y="567" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="586.96" font-size="11" fill="#56657a" font-weight="600">Sequence weighting · If N&gt;1</text>
+<text x="28" y="609.04" font-size="14" fill="#202c3a" font-weight="600">Weight sequences</text>
+<text x="28" y="629.32" font-size="12" fill="#56657a">Share branch lengths among</text>
+<text x="28" y="644.32" font-size="12" fill="#56657a">descendants; scale to mean 1;</text>
+<text x="28" y="659.32" font-size="12" fill="#56657a">floor 0.05.</text>
+</g>
+<g data-stage="consistency">
+<rect x="248" y="567" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="260" y="586.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · If N&gt;1</text>
+<text x="260" y="609.04" font-size="14" fill="#202c3a" font-weight="600">Propagate support</text>
+<text x="260" y="629.32" font-size="12" fill="#56657a">Two unweighted rounds via</text>
+<text x="260" y="644.32" font-size="12" fill="#56657a">third sequences; at N&gt;40, use</text>
+<text x="260" y="659.32" font-size="12" fill="#56657a">up to 24.</text>
+</g>
+<g data-stage="merge">
+<rect x="16" y="695" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="714.96" font-size="11" fill="#56657a" font-weight="600">Alignment algorithm · If N&gt;1</text>
+<text x="28" y="737.04" font-size="14" fill="#202c3a" font-weight="600">Merge profiles progressively</text>
+<text x="28" y="757.32" font-size="12" fill="#56657a">Calibrate row/column maxima; sum weighted pair scores; global DP, or</text>
+<text x="28" y="772.32" font-size="12" fill="#56657a">sparse chaining above 2 million cells.</text>
+</g>
+<g data-stage="refine">
+<rect x="16" y="808" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="827.96" font-size="11" fill="#56657a" font-weight="600">Iterative refinement · If N&gt;1; time left</text>
+<text x="28" y="850.04" font-size="14" fill="#202c3a" font-weight="600">Realign sequence partitions</text>
+<text x="28" y="870.32" font-size="12" fill="#56657a">Try tree, singleton or random splits; keep score gains; cap 80</text>
+<text x="28" y="885.32" font-size="12" fill="#56657a">attempts at N&lt;30, else 100; stop on stalls.</text>
+</g>
+<g data-stage="complete">
+<rect x="16" y="921" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="940.96" font-size="11" fill="#56657a" font-weight="600">If 2≤N≤40; time left</text>
+<text x="28" y="963.04" font-size="14" fill="#202c3a" font-weight="600">Try complete linkage</text>
+<text x="28" y="983.32" font-size="12" fill="#56657a">Rebuild and refine; start before</text>
+<text x="28" y="998.32" font-size="12" fill="#56657a">420 s at N≤34, else 2300 s;</text>
+<text x="28" y="1013.32" font-size="12" fill="#56657a">retain score gains.</text>
+</g>
+<g data-stage="neighbor">
+<rect x="248" y="921" width="216" height="104" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="260" y="933" width="8" height="8" transform="rotate(45 264 937)" fill="#D55E00"/>
+<text x="272" y="940.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · If 2≤N≤40</text>
+<text x="260" y="963.04" font-size="14" fill="#202c3a" font-weight="600">Try neighbor joining</text>
+<text x="260" y="983.32" font-size="12" fill="#56657a">Time permitting, join by −log</text>
+<text x="260" y="998.32" font-size="12" fill="#56657a">similarity; rebuild and refine;</text>
+<text x="260" y="1013.32" font-size="12" fill="#56657a">keep score gains.</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="1049" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1061" width="8" height="8" transform="rotate(45 32 1065)" fill="#D55E00"/>
+<text x="40" y="1068.96" font-size="11" fill="#56657a" font-weight="600">Alignment algorithm · If N&gt;1</text>
+<text x="28" y="1091.04" font-size="14" fill="#202c3a" font-weight="600">Register to graphs</text>
+<text x="28" y="1111.32" font-size="12" fill="#56657a">Use up to 8 other neighbors; local graph DP follows weighted residue</text>
+<text x="28" y="1126.32" font-size="12" fill="#56657a">paths, including skips.</text>
+</g>
+<g data-stage="linear">
+<rect x="16" y="1162" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1174" width="8" height="8" transform="rotate(45 32 1178)" fill="#D55E00"/>
+<text x="40" y="1181.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · Gap model · If N&gt;1</text>
+<text x="28" y="1204.04" font-size="14" fill="#202c3a" font-weight="600">Register to profiles</text>
+<text x="28" y="1224.32" font-size="12" fill="#56657a">Use frequency-weighted BLOSUM50 odds; global posteriors scale</text>
+<text x="28" y="1239.32" font-size="12" fill="#56657a">emissions and target gaps by occupancy.</text>
+</g>
+<g data-stage="update">
+<rect x="16" y="1275" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1287" width="8" height="8" transform="rotate(45 32 1291)" fill="#D55E00"/>
+<text x="40" y="1294.96" font-size="11" fill="#56657a" font-weight="600">Iterative refinement · If N&gt;1</text>
+<text x="28" y="1317.04" font-size="14" fill="#202c3a" font-weight="600">Update the pair library</text>
+<text x="28" y="1337.32" font-size="12" fill="#56657a">Blend registrations 50:50; fuse symmetric support at weight 0.8,</text>
+<text x="28" y="1352.32" font-size="12" fill="#56657a">bound sums; run one consistency round.</text>
+</g>
+<g data-stage="rebuild">
+<rect x="16" y="1388" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1407.96" font-size="11" fill="#56657a" font-weight="600">Assembly strategy</text>
+<text x="28" y="1430.04" font-size="14" fill="#202c3a" font-weight="600">Rebuild and restore all rows</text>
+<text x="28" y="1450.32" font-size="12" fill="#56657a">For N&gt;1, repeat profile merges, refinement and restarts; restore all</text>
+<text x="28" y="1465.32" font-size="12" fill="#56657a">input rows, check and write FASTA.</text>
+</g>
+<g data-input="sequences">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Proteins</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1501" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1521.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Alignment</text>
+<text x="240" y="1538.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<rect x="16" y="1567" width="8" height="8" transform="rotate(45 20 1571)" fill="#D55E00"/>
+<text x="30" y="1574.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>
