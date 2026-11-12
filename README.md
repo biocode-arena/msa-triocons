@@ -18,17 +18,16 @@ Rank 7 of 26 in the msa Software Ranking, feed of 2026-11-11.
 
 ## How it works
 
-![TrioCons, msa, 14 stages: Read and collapse duplicates; Estimate pair posteriors; Derive sequence distances; Build an average-linkage tree; Weight sequences; Propagate support; Merge profiles progressively; Realign sequence partitions; Try complete linkage; Try neighbor joining; Register to graphs; Register to profiles; Update the pair library; Rebuild and restore all rows](docs/flow.svg)
+![TrioCons, msa, 14 stages: Read and collapse duplicates; Estimate pair posteriors; Derive sequence distances; Build an average-linkage tree; Weight sequences; Propagate support; Merge profiles progressively; Realign sequence partitions; Try complete linkage; Try neighbor joining; Align sequences to graphs; Align sequences to profiles; Update the pair library; Rebuild and restore all rows](docs/flow.svg)
 
 *Figure 1. How TrioCons works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-Duplicate sequences are aligned once.
-For every pair, a five-state forward/backward model (match, short insertion and long insertion in each sequence) gives match posteriors.
-Two such models, one on BLOSUM45 and one on BLOSUM50 with their own scale and gap costs, are averaged.
-A maximum-expected-accuracy score divided by the shorter length gives similarity, and average linkage on one minus similarity builds a guide tree whose branch lengths set sequence weights.
-Two rounds of the probabilistic consistency transform of Do et al. (2005) mix each pair matrix with paths through other sequences (all of them up to 40 sequences, 24 above).
-Profiles merge along the tree by maximizing summed posterior support, and refinement realigns tree splits and random partitions.
-A final pass registers each sequence against a profile of its eight nearest relatives, as a linear and a graph profile, then updates the posteriors, runs a third consistency round, and reassembles.
+- Average five-state forward/backward posteriors from BLOSUM45 and BLOSUM50 models with separate scale and gap costs
+- Build an average-linkage guide tree from maximum-expected-accuracy scores divided by the shorter sequence length
+- Run two Do et al. (2005) consistency rounds via all sequences for families of up to 40 sequences, else 24 intermediates
+- Merge profiles along the tree by maximizing summed posterior support
+- Refine by realigning tree splits and random partitions
+- Reassemble after a third consistency round using posteriors updated from each sequence's eight nearest relatives
 
 ## Design compared with established tools
 

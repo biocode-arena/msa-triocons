@@ -12,8 +12,8 @@
     "Realign sequence partitions",
     "Try complete linkage",
     "Try neighbor joining",
-    "Register to graphs",
-    "Register to profiles",
+    "Align sequences to graphs",
+    "Align sequences to profiles",
     "Update the pair library",
     "Rebuild and restore all rows"
   ],

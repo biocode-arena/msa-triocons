@@ -579,7 +579,7 @@
     },
     {
       "id": "graph",
-      "title": "Register to graphs",
+      "title": "Align sequences to graphs",
       "detail": "Use up to 8 other neighbors; local graph DP follows weighted residue paths, including skips.",
       "methods": [
         "alignment_algorithm/graph_alignment/sequence_to_graph_dp"
@@ -640,7 +640,7 @@
     },
     {
       "id": "linear",
-      "title": "Register to profiles",
+      "title": "Align sequences to profiles",
       "detail": "Use frequency-weighted BLOSUM50 odds; global posteriors scale emissions and target gaps by occupancy.",
       "methods": [
         "residue_scoring/profile_scores/log_expectation",
@@ -695,7 +695,7 @@
     {
       "id": "update",
       "title": "Update the pair library",
-      "detail": "Blend registrations 50:50; fuse symmetric support at weight 0.8, bound sums; run one consistency round.",
+      "detail": "Blend graph/profile support 50:50; fuse symmetric support at weight 0.8, cap sums; run one consistency round.",
       "methods": [
         "iterative_refinement/model_reestimation/profile_model_realignment"
       ],
